@@ -1,0 +1,253 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emtech presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff4d8d;--ink:#5b3a4d;--hand:'Caveat','Segoe Script','Bradley Hand','Comic Sans MS',cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:#fff1f6}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+
+/* ---------- gift screen ---------- */
+#gift{background:radial-gradient(circle at 50% 42%,#fff 0%,#ffeaf2 65%,#ffd9e8 100%);cursor:pointer;z-index:5;transition:opacity .9s ease,transform .9s ease}
+#gift.gone{opacity:0;transform:scale(1.12);pointer-events:none}
+#bouq{width:min(52vw,210px);animation:wiggle 2.8s ease-in-out infinite}
+#bouq svg{width:100%;height:auto;display:block;overflow:visible}
+#gift h1{margin-top:20px;font-size:clamp(1.55rem,6.4vw,2.1rem);font-weight:800;color:var(--pink);letter-spacing:-.01em}
+#gift .hint{margin-top:10px;font-size:.78rem;color:#a58a97}
+#gift .tag{margin-top:26px;padding:8px 16px;border:1.5px dashed #f3a6c3;border-radius:999px;font-family:var(--hand);font-size:1.25rem;color:#b34a77;background:rgba(255,255,255,.6)}
+#gift:focus-visible{outline:3px solid var(--pink);outline-offset:-8px}
+
+/* ---------- scene ---------- */
+#scene{background:linear-gradient(#ffd3e5 0%,#ead6fb 58%,#d6e3ff 100%);overflow:hidden;opacity:0;pointer-events:none;transition:opacity 1.2s ease .3s;padding:22px 16px 150px;z-index:1}
+#scene.on{opacity:1;pointer-events:auto}
+.sun{position:absolute;top:6%;left:10%;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,#fffbc4,#ffd96b);box-shadow:0 0 70px 24px rgba(255,226,120,.5);animation:pulse 5s ease-in-out infinite}
+.cloud{position:absolute;left:0;height:34px;width:120px;background:#fff;border-radius:40px;opacity:.85;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:52px;height:52px;top:-24px;left:18px}
+.cloud::after{width:38px;height:38px;top:-14px;left:64px}
+.petal{position:absolute;top:-30px;width:12px;height:16px;border-radius:150% 0 150% 0;opacity:.85;animation:fall linear infinite;pointer-events:none}
+
+.card{position:relative;z-index:2;width:min(94vw,500px);max-height:100%;overflow-y:auto;background:#fffdf8;border-radius:16px;padding:26px 28px 22px;box-shadow:0 20px 50px rgba(120,60,120,.28);font-family:var(--hand);font-size:clamp(1.3rem,4.8vw,1.65rem);line-height:1.32;text-align:left;opacity:0;transform:translateY(30px) rotate(-1.2deg);transition:opacity .9s ease .9s,transform .9s ease .9s}
+#scene.on .card{opacity:1;transform:rotate(-1.2deg)}
+.card p{margin-bottom:.7em;opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease}
+.card p.show{opacity:1;transform:none}
+.card .to{font-weight:700;color:#d63c7b;font-size:1.15em}
+.card .sign{text-align:right;color:#d63c7b;font-weight:700;margin-top:.3em}
+.card .ps{font-size:.88em;color:#8a6678;margin-bottom:0}
+
+.garden{position:absolute;left:0;right:0;bottom:0;height:190px;z-index:3;pointer-events:none}
+.fl{position:absolute;bottom:-8px;transform-origin:50% 100%;transform:scaleY(0)}
+.fl svg{width:100%;height:100%;display:block;transform-origin:50% 100%;animation:sway var(--sd,4s) ease-in-out infinite}
+#scene.on .fl{animation:grow 1.3s cubic-bezier(.2,1.3,.4,1) forwards}
+
+.heart{position:fixed;z-index:9;font-size:22px;pointer-events:none;animation:up 1.4s ease-out forwards}
+
+.back{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:6;font:600 .85rem system-ui,-apple-system,'Segoe UI',sans-serif;color:#b34a77;background:rgba(255,255,255,.82);border:1.5px solid #f3a6c3;border-radius:999px;padding:9px 16px;cursor:pointer}
+.back:hover{background:#fff}
+.back:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#gift.opening h1,#gift.opening .hint,#gift.opening .tag{opacity:0;transition:opacity .4s ease}
+#gift.opening #bouq{animation:pop .85s ease-in forwards}
+.spark{position:fixed;z-index:9;font-size:20px;margin:-10px 0 0 -10px;pointer-events:none;animation:burst 1.1s ease-out forwards}
+.garden.dance .fl svg{animation:dance .7s ease-in-out 2}
+
+@keyframes pop{0%{transform:scale(1) rotate(0)}25%{transform:scale(.8) rotate(-7deg)}60%{transform:scale(1.25) rotate(5deg);opacity:1}100%{transform:scale(2.3) rotate(0);opacity:0}}
+@keyframes burst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(240deg);opacity:0}}
+@keyframes dance{0%,100%{transform:rotate(0) scaleY(1)}25%{transform:rotate(-14deg) scaleY(1.08)}75%{transform:rotate(14deg) scaleY(.94)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-8px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes drift{from{transform:translateX(-200px) scale(var(--s,1))}to{transform:translateX(110vw) scale(var(--s,1))}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(60px,110vh) rotate(540deg)}}
+@keyframes grow{to{transform:scaleY(1)}}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes up{to{transform:translateY(-90px) scale(1.3);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- Screen 1: the gift -->
+<div id="gift" class="screen" role="button" tabindex="0" aria-label="Tap to unwrap your gift">
+  <div id="bouq"></div>
+  <h1>A gift has arrived for you</h1>
+  <p class="hint">tap anywhere to unwrap</p>
+  <div class="tag">For someone</div>
+</div>
+
+<!-- Screen 2: the letter -->
+<div id="scene" class="screen" aria-live="polite">
+  <div class="sun"></div>
+  <button class="back" id="back" type="button">← Back to menu</button>
+  <div id="sky"></div>
+  <article class="card" id="card">
+    <p class="to">Hey there!,</p>
+    <p>mga kupal, ate at kuya, gusto kulang sabihan</p>
+    <p>Na kailangan ko ng pera, atleast mga 5k lang sana. Since malapit na ang pasko, pwede po ba kayo mag send sakin ng pera?</p>
+    <p>Kung kapus na kapus na talaga, pwede naman yung kulay blue na may one zero zero zero</p>
+    <p>No pressure at all. And Merrychristmas sainyo.</p>
+    <p class="sign">0994508876 Gcash number</p>
+    <p class="ps">P.S Clark</p>
+  </article>
+  <div class="garden" id="garden"></div>
+</div>
+
+<script>
+/* ---------- flower drawing ---------- */
+function bloom(color, center, n){
+  let p = "";
+  for (let i = 0; i < n; i++){
+    p += '<ellipse cx="50" cy="22" rx="11" ry="19" fill="' + color + '" transform="rotate(' + (i * 360 / n) + ' 50 50)"/>';
+  }
+  return p + '<circle cx="50" cy="50" r="12" fill="' + center + '"/>';
+}
+function flowerSvg(color, center, n){
+  return '<svg viewBox="0 0 100 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
+    '<path d="M50 70 C46 130 54 170 50 220" stroke="#6fbf73" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M50 150 q-26 -6 -30 -28 q24 2 30 28z" fill="#7fcf84"/>' +
+    '<path d="M50 170 q24 -6 28 -26 q-22 2 -28 26z" fill="#8ad98f"/>' +
+    bloom(color, center, n) + '</svg>';
+}
+const palette = [
+  ["#ff7eb6", "#ffe066"], ["#ffffff", "#ffb347"], ["#c9a7ff", "#fff2a8"],
+  ["#ff9a9e", "#ffffff"], ["#ffd1e8", "#ff7eb6"], ["#9ad0ff", "#ffe066"]
+];
+
+/* ---------- gift bouquet ---------- */
+(function(){
+  function at(x, y, s, c, m, n){
+    return '<g transform="translate(' + (x - 50 * s) + ' ' + (y - 50 * s) + ') scale(' + s + ')">' + bloom(c, m, n) + '</g>';
+  }
+  const stems =
+    '<g stroke="#6fbf73" stroke-width="4" stroke-linecap="round" fill="none">' +
+    '<path d="M105 125 L62 66"/><path d="M110 125 L112 42"/><path d="M116 125 L160 70"/></g>';
+  const wrap =
+    '<path d="M48 112 Q78 98 110 110 Q142 98 172 112 L122 226 Q110 234 98 226 Z" fill="#ffb8d4"/>' +
+    '<path d="M110 110 L98 226 Q110 234 122 226 Z" fill="#ff9cc2" opacity=".7"/>' +
+    '<path d="M48 112 Q78 98 110 110 Q142 98 172 112" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>' +
+    '<path d="M110 150 q-26 -22 -30 -2 q4 22 30 2z M110 150 q26 -22 30 -2 q-4 22 -30 2z" fill="#ff4d8d"/>' +
+    '<circle cx="110" cy="150" r="7" fill="#d63c7b"/>';
+  document.getElementById("bouq").innerHTML =
+    '<svg viewBox="0 0 220 240" aria-hidden="true">' + stems +
+    at(62, 66, .55, "#ff7eb6", "#ffe066", 6) +
+    at(112, 42, .62, "#ffffff", "#ffb347", 7) +
+    at(160, 70, .55, "#c9a7ff", "#fff2a8", 6) + wrap + '</svg>';
+})();
+
+/* ---------- scene decoration ---------- */
+(function(){
+  const sky = document.getElementById("sky");
+  [[7, 26, 10, 1.1], [18, 34, 22, .8], [30, 22, 4, 1.3], [42, 30, 18, .9], [54, 38, 30, 1.1]].forEach(function(c){
+    const d = document.createElement("div");
+    d.className = "cloud";
+    d.style.cssText = "top:" + c[0] + "%;--s:" + c[3] + ";animation-duration:" + c[1] + "s;animation-delay:-" + c[2] + "s";
+    sky.appendChild(d);
+  });
+  const pc = ["#ffb3d1", "#ffd1e8", "#ffffff", "#f8a5c2"];
+  for (let i = 0; i < 14; i++){
+    const p = document.createElement("div");
+    p.className = "petal";
+    p.style.cssText = "left:" + (Math.random() * 100) + "%;background:" + pc[i % pc.length] +
+      ";animation-duration:" + (9 + Math.random() * 8) + "s;animation-delay:-" + (Math.random() * 14) + "s";
+    sky.appendChild(p);
+  }
+  const garden = document.getElementById("garden");
+  const n = Math.min(34, Math.max(8, Math.round(innerWidth / 46)));
+  for (let i = 0; i < n; i++){
+    const h = 90 + Math.random() * 90, w = h * 100 / 220, pal = palette[i % palette.length];
+    const f = document.createElement("div");
+    f.className = "fl";
+    f.style.cssText = "--sd:" + (2.6 + Math.random() * 2.4) + "s;height:" + h + "px;width:" + w + "px;left:" + ((i + .5) / n * 100) + "%;margin-left:-" + (w / 2) +
+      "px;animation-delay:" + (1.3 + i * 0.1) + "s";
+    f.innerHTML = flowerSvg(pal[0], pal[1], 5 + (i % 3));
+    garden.appendChild(f);
+  }
+})();
+
+/* ---------- unwrap ---------- */
+const gift = document.getElementById("gift");
+const scene = document.getElementById("scene");
+const card = document.getElementById("card");
+let opened = false;
+let timers = [];
+
+function burst(){
+  const r = document.getElementById("bouq").getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const em = ["🌸", "💗", "✨", "🌷", "💖"];
+  for (let i = 0; i < 18; i++){
+    const sp = document.createElement("span");
+    const a = Math.random() * Math.PI * 2, d = 110 + Math.random() * 130;
+    sp.className = "spark";
+    sp.textContent = em[i % em.length];
+    sp.style.cssText = "left:" + cx + "px;top:" + cy + "px;--dx:" + (Math.cos(a) * d) + "px;--dy:" + (Math.sin(a) * d) +
+      "px;animation-delay:" + (Math.random() * .15) + "s";
+    sp.addEventListener("animationend", function(){ sp.remove(); });
+    document.body.appendChild(sp);
+  }
+}
+
+function unwrap(){
+  if (opened) return;
+  opened = true;
+  gift.classList.add("opening");
+  burst();
+  timers.push(setTimeout(function(){
+    gift.classList.add("gone");
+    scene.classList.add("on");
+    card.querySelectorAll("p").forEach(function(p, i){
+      timers.push(setTimeout(function(){
+        p.classList.add("show");
+        card.scrollTo({top: card.scrollHeight, behavior: "smooth"});
+      }, 1800 + i * 2000));
+    });
+  }, 750));
+}
+
+function backToMenu(){
+  timers.forEach(clearTimeout);
+  timers = [];
+  scene.classList.remove("on");
+  gift.classList.remove("gone", "opening");
+  card.querySelectorAll("p").forEach(function(p){ p.classList.remove("show"); });
+  card.scrollTop = 0;
+  opened = false;
+}
+document.getElementById("back").addEventListener("click", function(e){
+  e.stopPropagation();
+  backToMenu();
+});
+gift.addEventListener("click", unwrap);
+gift.addEventListener("keydown", function(e){
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); unwrap(); }
+});
+
+/* tap the scene: flowers dance + little hearts float up */
+let danceT;
+scene.addEventListener("click", function(e){
+  const g = document.getElementById("garden");
+  g.classList.remove("dance");
+  void g.offsetWidth;
+  g.classList.add("dance");
+  clearTimeout(danceT); 
+  danceT = setTimeout(function(){ g.classList.remove("dance"); }, 1500);
+  for (let i = 0; i < 5; i++){
+    const h = document.createElement("span");
+    h.className = "heart";
+    h.textContent = ["💗", "💖", "🌸", "💕"][i % 4];
+    h.style.left = (e.clientX + (Math.random() * 60 - 30)) + "px";
+    h.style.top = (e.clientY + (Math.random() * 30 - 15)) + "px";
+    h.style.animationDelay = (i * 0.08) + "s";
+    h.addEventListener("animationend", function(){ h.remove(); });
+    document.body.appendChild(h);
+  }
+});
+</script>
+</body>
+</html>
+
